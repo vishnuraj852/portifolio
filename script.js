@@ -32,6 +32,39 @@ if (dynamicTextSpan) {
     type();
 }
 
+const progressBar = document.querySelector(".scroll-progress span");
+const revealTargets = document.querySelectorAll("[data-reveal]");
+
+revealTargets.forEach((element, index) => {
+    element.style.setProperty("--reveal-delay", `${index * 90}ms`);
+});
+
+const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            revealObserver.unobserve(entry.target);
+        }
+    });
+}, {
+    threshold: 0.16,
+    rootMargin: "0px 0px -8% 0px"
+});
+
+revealTargets.forEach((element) => revealObserver.observe(element));
+
+function updateScrollProgress() {
+    if (!progressBar) {
+        return;
+    }
+
+    const scrollTop = window.scrollY || document.documentElement.scrollTop;
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = maxScroll > 0 ? Math.min(scrollTop / maxScroll, 1) : 0;
+
+    progressBar.style.transform = `scaleX(${progress})`;
+}
+
 // Theme Engine Configuration
 const themeToggleBtn = document.getElementById("theme-toggle");
 const savedTheme = localStorage.getItem("theme");
@@ -86,12 +119,18 @@ window.addEventListener("scroll", () => {
             item.classList.add("active");
         }
     });
+
+    updateScrollProgress();
 });
+
+window.addEventListener("resize", updateScrollProgress);
+updateScrollProgress();
 
 // --- Advanced Asynchronous Form Submission Logic ---
 const contactForm = document.getElementById("contact-form");
 const submitBtn = document.getElementById("form-submit-btn");
 
+if (contactForm && submitBtn) {
 contactForm.addEventListener("submit", function(e) {
     e.preventDefault();
     
@@ -142,3 +181,4 @@ contactForm.addEventListener("submit", function(e) {
             submitBtn.style.opacity = "1";
         });
 });
+}
